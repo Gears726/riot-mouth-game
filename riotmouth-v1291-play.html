@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Riot Mouth: Barroom Brawl</title>
+<style>
+*{box-sizing:border-box}body{min-height:100dvh;margin:0;display:grid;place-items:center;background:#100d10;color:#fbe1bc;font-family:Arial,sans-serif;padding:20px}
+main{width:min(440px,100%);text-align:center;border:2px solid #b78b59;padding:26px;background:linear-gradient(135deg,#4a2229,#1b1419);box-shadow:5px 7px #080506}
+h1{font:bold italic 42px Impact,Arial,sans-serif;line-height:1;letter-spacing:-.02em;color:#ffe7ae;margin:0;text-shadow:3px 3px #7d2228}
+p{line-height:1.5;color:#e3c8ac}#status{margin:24px 0 12px}a,button{display:block;width:100%;padding:12px;margin:9px 0;border:1px solid #c39d72;background:#4c292c;color:#ffe6bf;font-weight:bold;text-decoration:none;cursor:pointer}
+[hidden]{display:none!important}.track{height:6px;background:#160e14;overflow:hidden}.runner{height:100%;width:38%;background:#dcaa64;animation:slide 1.35s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(163%)}}@media(prefers-reduced-motion:reduce){.runner{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>RIOT MOUTH</h1>
+<p>BARROOM BRAWL · V12.9.1</p>
+<p id="status" role="status" aria-live="polite">Loading your game…</p>
+<div id="loading" class="track" aria-hidden="true"><div class="runner"></div></div>
+<div id="retry" hidden><button id="tryAgain" type="button">TRY AGAIN</button><a href="riotmouth-v129-career.html">PLAY V12.9 WITHOUT SKY FIX</a></div>
+</main>
+<script>
+(async function(){
+ const status=document.getElementById('status'),loading=document.getElementById('loading'),retry=document.getElementById('retry');
+ document.getElementById('tryAgain').onclick=()=>location.reload();
+ try{
+  const [game,sky]=await Promise.all([
+    fetch('./riotmouth-v129-career.html',{credentials:'same-origin'}),
+    fetch('./riotmouth-festival-sky-v1.js',{method:'HEAD',credentials:'same-origin'})
+  ]);
+  if(!game.ok)throw Error('The V12.9 game file could not be loaded (HTTP '+game.status+').');
+  if(!sky.ok)throw Error('The festival sky file could not be loaded (HTTP '+sky.status+').');
+  const source=await game.text();
+  const marker='<script defer src="riotmouth-career-v1.js"></'+'script>';
+  const patch='<script defer src="riotmouth-festival-sky-v1.js"></'+'script>';
+  if(source.indexOf(marker)<0||!source.includes('V12.9</span>'))throw Error('The uploaded game file is not V12.9.');
+  const updated=source.replace(marker,marker+patch).replace('V12.9</span>','V12.9.1</span>');
+  // Reparse the exact full game at this same GitHub Pages origin, retaining
+  // the original menu, audio, script loading order, touch and storage behavior.
+  document.open();document.write(updated);document.close();
+ }catch(err){
+  status.textContent=(err&&err.message)||'The game could not be loaded.';
+  loading.hidden=true;retry.hidden=false;
+ }
+})();
+</script>
+</body>
+</html>
